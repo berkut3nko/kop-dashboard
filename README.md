@@ -14,8 +14,8 @@
 | 5 | Менеджер стану та графіки | [lab-5](https://git.ztu.edu.ua/ipz243_dos/kop-dashboard/-/tree/lab-5) | [md](docs/reports/lab5.md) · [docx](docs/reports/lab5.docx) · [pdf](docs/reports/lab5.pdf) |
 | 6 | Дизайн-система та Storybook | [lab-6](https://git.ztu.edu.ua/ipz243_dos/kop-dashboard/-/tree/lab-6) | [md](docs/reports/lab6.md) · [docx](docs/reports/lab6.docx) · [pdf](docs/reports/lab6.pdf) |
 
-Посилання на теги ЛР 2–6 запрацюють, коли ці роботи буде завершено.
-Завдання — `docs/labs/labN.md`. Звіти DOCX/PDF у рамці ДСТУ будує `python tools/make-report.py N`.
+Посилання на теги ЛР 3–6 запрацюють, коли ці роботи буде завершено.
+Звіти (DOCX/PDF у рамці ДСТУ) — у `docs/reports/`.
 
 ## Запуск
 
