@@ -1,0 +1,24 @@
+.countries-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.countries-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.countries-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.countries-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text);
+}

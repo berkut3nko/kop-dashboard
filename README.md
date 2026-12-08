@@ -1,16 +1,27 @@
-# React + Vite
+# Епідемстатистика — дашборд (КОП, варіант 8)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Наскрізний проєкт курсу «Компонентно-орієнтоване програмування», ДУ «Житомирська політехніка», ФІКТ, гр. ІПЗ-24-3,
+Діжа О. Дані — [disease.sh](https://disease.sh) (COVID-19).
 
-Currently, two official plugins are available:
+Репозиторій: https://git.ztu.edu.ua/ipz243_dos/kop-dashboard
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| ЛР | Тема | Код (тег) | Звіт |
+|---|---|---|---|
+| 1 | Simple dashboard widgets | [lab-1](https://git.ztu.edu.ua/ipz243_dos/kop-dashboard/-/tree/lab-1) | [md](docs/reports/lab1.md) · [docx](docs/reports/lab1.docx) · [pdf](docs/reports/lab1.pdf) |
+| 2 | Дані з API, стани запиту, сортування | [lab-2](https://git.ztu.edu.ua/ipz243_dos/kop-dashboard/-/tree/lab-2) | [md](docs/reports/lab2.md) · [docx](docs/reports/lab2.docx) · [pdf](docs/reports/lab2.pdf) |
+| 3 | Контрольовані форми та власні хуки | [lab-3](https://git.ztu.edu.ua/ipz243_dos/kop-dashboard/-/tree/lab-3) | [md](docs/reports/lab3.md) · [docx](docs/reports/lab3.docx) · [pdf](docs/reports/lab3.pdf) |
+| 4 | React Router, дрілдаун, Context | [lab-4](https://git.ztu.edu.ua/ipz243_dos/kop-dashboard/-/tree/lab-4) | [md](docs/reports/lab4.md) · [docx](docs/reports/lab4.docx) · [pdf](docs/reports/lab4.pdf) |
+| 5 | Менеджер стану та графіки | [lab-5](https://git.ztu.edu.ua/ipz243_dos/kop-dashboard/-/tree/lab-5) | [md](docs/reports/lab5.md) · [docx](docs/reports/lab5.docx) · [pdf](docs/reports/lab5.pdf) |
+| 6 | Дизайн-система та Storybook | [lab-6](https://git.ztu.edu.ua/ipz243_dos/kop-dashboard/-/tree/lab-6) | [md](docs/reports/lab6.md) · [docx](docs/reports/lab6.docx) · [pdf](docs/reports/lab6.pdf) |
 
-## React Compiler
+Посилання на теги ЛР 2–6 запрацюють, коли ці роботи буде завершено.
+Завдання — `docs/labs/labN.md`. Звіти DOCX/PDF у рамці ДСТУ будує `python tools/make-report.py N`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Запуск
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm install
+npm run dev
+npm run build
+npm run lint
+```

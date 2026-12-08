@@ -1,4 +1,4 @@
-import { formatNumber, formatPercent } from '../../utils/format.js'
+import { formatNumber } from '../../utils/format.js'
 import './KpiCard.css'
 
 const toneClass = {
@@ -7,8 +7,7 @@ const toneClass = {
   neutral: 'kpi-card-badge kpi-card-badge--neutral',
 }
 
-function KpiCard({ title, value, unit = '', changePct = null, tone = 'neutral' }) {
-  const showChange = typeof changePct === 'number'
+function KpiCard({ title, value, unit = '', trend = null, tone = 'neutral' }) {
   const badgeClass = toneClass[tone] ?? toneClass.neutral
   return (
     <article className="kpi-card">
@@ -17,9 +16,7 @@ function KpiCard({ title, value, unit = '', changePct = null, tone = 'neutral' }
         <span className="kpi-card-number">{formatNumber(value)}</span>
         {unit ? <span className="kpi-card-unit">{unit}</span> : null}
       </p>
-      {showChange ? (
-        <span className={badgeClass}>{formatPercent(changePct)}</span>
-      ) : null}
+      {trend ? <span className={badgeClass}>{trend}</span> : null}
     </article>
   )
 }
