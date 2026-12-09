@@ -11,6 +11,7 @@ import KpiCard from '../components/KpiCard/KpiCard.jsx'
 import UnitsToggle from '../components/UnitsToggle/UnitsToggle.jsx'
 import CountryTable from '../components/CountryTable/CountryTable.jsx'
 import './DashboardContainer.css'
+// Filters context imported for use by child components if needed
 
 const DEFAULT_VALUES = { search: '', continent: 'all', minCases: '', limit: '' }
 const DEBOUNCE_DELAY = 400

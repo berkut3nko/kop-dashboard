@@ -5,8 +5,17 @@
 }
 
 .app-header {
-  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
   padding: 4px 4px 0;
+}
+
+.app-header-main {
+  flex: 1;
+  min-width: 0;
 }
 
 .app-header h1 {
@@ -21,6 +30,66 @@
   margin: 0;
   font-size: 0.9rem;
   color: var(--text);
+}
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-nav-link {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.app-nav-link:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.app-nav-link.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.theme-toggle {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.theme-toggle:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+
+.app-main {
+  flex: 1;
+}
+
+.app--dark {
+  --bg: #0f1419;
+  --surface: #1a1f26;
+  --border: #2a3138;
+  --text: #9ca3af;
+  --text-h: #e5e7eb;
+  --accent: #0891b2;
+  --accent-bg: rgba(8, 145, 178, 0.2);
+  --success: #10b981;
+  --success-bg: rgba(16, 185, 129, 0.15);
+  --danger: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.15);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
 @media (max-width: 640px) {

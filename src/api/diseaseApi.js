@@ -16,3 +16,11 @@ export async function getCountries() {
   const data = await response.json()
   return Array.isArray(data) ? data : []
 }
+
+export async function getCountry(iso3) {
+  const response = await fetch(`${BASE_URL}/countries/${iso3}`)
+  if (!response.ok) {
+    throw new Error(`Країну не знайдено (HTTP ${response.status})`)
+  }
+  return response.json()
+}

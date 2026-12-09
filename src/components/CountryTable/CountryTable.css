@@ -57,6 +57,23 @@
   font-size: 0.85rem;
 }
 
+.country-table-cell--link {
+  padding: 0;
+}
+
+.country-table-link {
+  color: var(--accent);
+  text-decoration: none;
+  display: block;
+  padding: 9px 12px;
+  transition: background 0.2s;
+}
+
+.country-table-link:hover {
+  background: var(--accent-bg);
+  text-decoration: underline;
+}
+
 .country-table-sort {
   font: inherit;
   font-size: 0.85rem;

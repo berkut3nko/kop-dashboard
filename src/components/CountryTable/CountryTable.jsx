@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { formatNumber } from '../../utils/format.js'
 import './CountryTable.css'
 
@@ -70,19 +71,37 @@ function CountryTable({ countries, sortKey, sortDirection, onSort }) {
           </tr>
         </thead>
         <tbody>
-          {countries.map((country) => (
-            <tr key={recordKey(country)}>
-              <td className="country-table-cell country-table-cell--name">{country.country}</td>
-              <td className="country-table-cell country-table-cell--muted">{continentLabel(country.continent)}</td>
-              <td className="country-table-cell country-table-cell--numeric">{formatNumber(country.cases ?? 0)}</td>
-              <td className="country-table-cell country-table-cell--numeric">{formatNumber(country.deaths ?? 0)}</td>
-              <td className="country-table-cell country-table-cell--numeric">{formatNumber(country.recovered ?? 0)}</td>
-              <td className="country-table-cell country-table-cell--numeric">{formatNumber(country.active ?? 0)}</td>
-              <td className="country-table-cell country-table-cell--numeric">
-                {formatNumber(Math.round(country.casesPerOneMillion ?? 0))}
-              </td>
-            </tr>
-          ))}
+          {countries.map((country) => {
+            const key = recordKey(country)
+            const iso3 = country.countryInfo?.iso3
+            const isClickable = Boolean(iso3)
+            
+            const nameClass = isClickable 
+              ? 'country-table-cell country-table-cell--name country-table-cell--link'
+              : 'country-table-cell country-table-cell--name'
+            
+            return (
+              <tr key={key}>
+                <td className={nameClass}>
+                  {isClickable ? (
+                    <Link to={`/country/${iso3}`} className="country-table-link">
+                      {country.country}
+                    </Link>
+                  ) : (
+                    country.country
+                  )}
+                </td>
+                <td className="country-table-cell country-table-cell--muted">{continentLabel(country.continent)}</td>
+                <td className="country-table-cell country-table-cell--numeric">{formatNumber(country.cases ?? 0)}</td>
+                <td className="country-table-cell country-table-cell--numeric">{formatNumber(country.deaths ?? 0)}</td>
+                <td className="country-table-cell country-table-cell--numeric">{formatNumber(country.recovered ?? 0)}</td>
+                <td className="country-table-cell country-table-cell--numeric">{formatNumber(country.active ?? 0)}</td>
+                <td className="country-table-cell country-table-cell--numeric">
+                  {formatNumber(Math.round(country.casesPerOneMillion ?? 0))}
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </div>
