@@ -105,3 +105,19 @@
 .country-table-sort-dir {
   font-weight: 800;
 }
+
+.country-table-cell--favorite-cell {
+  text-align: right;
+  width: 1%;
+  white-space: nowrap;
+}
+
+.country-table-row--favorite td {
+  background: var(--accent-bg);
+}
+
+@media (max-width: 640px) {
+  .favorite-button-text {
+    display: none;
+  }
+}

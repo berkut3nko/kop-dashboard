@@ -1,56 +1,57 @@
-import { useMemo, useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useEffect, useMemo } from 'react'
 import { getCountries } from '../api/diseaseApi.js'
-import { useDebounce } from '../hooks/useDebounce.js'
 import { useFetch } from '../hooks/useFetch.js'
+import { useDebounce } from '../hooks/useDebounce.js'
 import { filterCountries, validateFilters } from '../utils/filterCountries.js'
 import { aggregateCountries, buildKpiCards } from '../utils/kpi.js'
-import FilterPanel from '../components/FilterPanel/FilterPanel.jsx'
-import StatusMessage from '../components/StatusMessage/StatusMessage.jsx'
-import KpiCard from '../components/KpiCard/KpiCard.jsx'
-import UnitsToggle from '../components/UnitsToggle/UnitsToggle.jsx'
+import { toChartPoints } from '../utils/chart.js'
 import CountryTable from '../components/CountryTable/CountryTable.jsx'
+import KpiCard from '../components/KpiCard/KpiCard.jsx'
+import StatusMessage from '../components/StatusMessage/StatusMessage.jsx'
+import UnitsToggle from '../components/UnitsToggle/UnitsToggle.jsx'
+import ChartSection from './ChartSection.jsx'
+import FavoritesPanel from './FavoritesPanel.jsx'
+import FilterPanelContainer from './FilterPanelContainer.jsx'
+import { DEFAULT_PARAMS, useDashboardStore } from '../store/dashboardStore.js'
+import {
+  selectFavorites,
+  selectFilters,
+  selectSortDirection,
+  selectSortKey,
+} from '../store/selectors.js'
 import './DashboardContainer.css'
-// Filters context imported for use by child components if needed
 
-const DEFAULT_VALUES = { search: '', continent: 'all', minCases: '', limit: '' }
-const DEBOUNCE_DELAY = 400
-
-// Контейнер дашборду: форму управління, debounce вводу, завантаження через useFetch,
-// похідні вибірки (фільтрація → KPI-агрегація → сортування таблиці).
+// Контейнер дашборду: надсилає запит до API, пише результат у менеджер стану
+// (кеш даних) і будує похідні вибірки. Фільтри, сортування, обране та тип графіка
+// читаються через селектори, тобто єдине джерело істини — менеджер стану.
 function DashboardContainer() {
-  const { register, control, reset, formState: { errors } } = useForm({
-    defaultValues: DEFAULT_VALUES,
-    mode: 'onChange',
-    validate: ({ formValues }) => {
-      const raw = validateFilters(formValues)
-      return Object.fromEntries(
-        Object.entries(raw).map(([field, message]) => [field, { message }]),
-      )
-    },
-  })
+  const filters = useDashboardStore(selectFilters)
+  const favorites = useDashboardStore(selectFavorites)
+  const sortKey = useDashboardStore(selectSortKey)
+  const sortDirection = useDashboardStore(selectSortDirection)
+  const setMode = useDashboardStore((state) => state.setMode)
+  const requestSort = useDashboardStore((state) => state.requestSort)
+  const toggleFavorite = useDashboardStore((state) => state.toggleFavorite)
+  const setCountries = useDashboardStore((state) => state.setCountries)
 
-  // Єдине джерело істини — стан форми; debounce вирішує, коли передавати параметри в запит.
-  const values = useWatch({ control })
-  const debounced = useDebounce(values, DEBOUNCE_DELAY)
-  const { data: countries, loading, error } = useFetch(getCountries, debounced)
+  // Запит до API через useFetch; результат осідає у менеджері стану (кеш даних),
+  // тому фільтри, графік і блок «Обране» читають країни з одного джерела.
+  const { data: countries, loading, error } = useFetch(getCountries, DEFAULT_PARAMS)
 
-  const [mode, setMode] = useState('absolute')
-  const [sortKey, setSortKey] = useState('cases')
-  const [sortDirection, setSortDirection] = useState('desc')
+  useEffect(() => {
+    setCountries(countries ?? null, error ?? null)
+  }, [countries, error, setCountries])
+
+  // Фільтри затримуються (debounce), щоб не перебудовувати вибірку на кожну клавішу.
+  const debouncedFilters = useDebounce(filters, 400)
+  const errors = validateFilters(filters)
 
   const filtered = useMemo(
-    () => filterCountries(countries ?? [], debounced),
-    [countries, debounced],
-  )
-
-  const cards = useMemo(
-    () => buildKpiCards(aggregateCountries(filtered), mode),
-    [filtered, mode],
+    () => filterCountries(countries ?? [], debouncedFilters),
+    [countries, debouncedFilters],
   )
 
   const sorted = useMemo(() => {
-    if (!filtered.length) return []
     const dir = sortDirection === 'asc' ? 1 : -1
     return [...filtered].sort((a, b) => {
       const av = a[sortKey]
@@ -62,25 +63,18 @@ function DashboardContainer() {
     })
   }, [filtered, sortKey, sortDirection])
 
-  function handleSort(key) {
-    if (key === sortKey) {
-      setSortDirection((dir) => (dir === 'asc' ? 'desc' : 'asc'))
-    } else {
-      setSortKey(key)
-      setSortDirection(key === 'country' ? 'asc' : 'desc')
-    }
-  }
-
-  function handleReset() {
-    reset()
-  }
+  const cards = useMemo(
+    () => buildKpiCards(aggregateCountries(filtered), filters.mode),
+    [filtered, filters.mode],
+  )
+  const chartPoints = useMemo(() => toChartPoints(sorted), [sorted])
 
   const hasData = countries !== null
   const showContent = !error && hasData && filtered.length > 0
 
   return (
     <div className="dashboard">
-      <FilterPanel register={register} errors={errors} onReset={handleReset} />
+      <FilterPanelContainer errors={errors} />
 
       {error ? (
         <StatusMessage kind="error" title="Не вдалося завантажити дані">
@@ -104,13 +98,15 @@ function DashboardContainer() {
         </StatusMessage>
       ) : null}
 
+      <FavoritesPanel />
+
       {showContent ? (
         <>
           <section className="dashboard-section" aria-label="Ключові показники">
             <div className="dashboard-section-head">
               <h2>Ключові показники</h2>
               <span className="dashboard-section-note">Підсумки по вибраним країнам</span>
-              <UnitsToggle mode={mode} onChange={setMode} />
+              <UnitsToggle mode={filters.mode} onChange={setMode} />
             </div>
             <div className="kpi-grid">
               {cards.map((card) => (
@@ -126,6 +122,8 @@ function DashboardContainer() {
             </div>
           </section>
 
+          <ChartSection points={chartPoints} />
+
           <section className="dashboard-section" aria-label="Таблиця країн">
             <div className="dashboard-section-head">
               <h2>Країни</h2>
@@ -139,7 +137,9 @@ function DashboardContainer() {
               countries={sorted}
               sortKey={sortKey}
               sortDirection={sortDirection}
-              onSort={handleSort}
+              onSort={requestSort}
+              favorites={favorites}
+              onToggleFavorite={toggleFavorite}
             />
           </section>
         </>

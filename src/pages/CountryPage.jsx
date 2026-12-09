@@ -1,8 +1,12 @@
 import { useParams } from 'react-router'
 import { getCountry } from '../api/diseaseApi.js'
 import { useFetch } from '../hooks/useFetch.js'
+import { useDashboardStore } from '../store/dashboardStore.js'
+import { selectIsFavorite } from '../store/selectors.js'
 import { formatNumber } from '../utils/format.js'
 import StatusMessage from '../components/StatusMessage/StatusMessage.jsx'
+import FavoriteButton from '../components/FavoriteButton/FavoriteButton.jsx'
+import CountryTimelineContainer from '../containers/CountryTimelineContainer.jsx'
 import { Link } from 'react-router'
 import './CountryPage.css'
 
@@ -96,12 +100,21 @@ function CountryDetail({ country }) {
 function CountryPage() {
   const { iso3 } = useParams()
   const { data: country, loading, error } = useFetch(getCountry, iso3)
+  const isFavorite = useDashboardStore(selectIsFavorite(iso3))
+  const toggleFavorite = useDashboardStore((state) => state.toggleFavorite)
 
   return (
     <div className="country-page">
-      <Link to="/" className="country-page-back">
-        ← Назад до дашборду
-      </Link>
+      <div className="country-page-actions">
+        <Link to="/" className="country-page-back">
+          Назад до дашборду
+        </Link>
+        <FavoriteButton
+          isFavorite={isFavorite}
+          onToggle={() => toggleFavorite(iso3)}
+          label={isFavorite ? 'Видалити країну з обраного' : 'Додати країну в обране'}
+        />
+      </div>
 
       {error ? (
         <StatusMessage kind="error" title="Не вдалося завантажити країну">
@@ -114,6 +127,8 @@ function CountryPage() {
       ) : null}
 
       {country && !loading ? <CountryDetail country={country} /> : null}
+
+      {country && !loading ? <CountryTimelineContainer iso3={iso3} /> : null}
     </div>
   )
 }

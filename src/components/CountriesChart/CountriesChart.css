@@ -1,0 +1,12 @@
+.countries-chart {
+  width: 100%;
+  min-height: 340px;
+}
+
+.countries-chart .recharts-cartesian-axis-tick-value {
+  fill: var(--text);
+}
+
+.countries-chart .recharts-legend-item-text {
+  color: var(--text);
+}
