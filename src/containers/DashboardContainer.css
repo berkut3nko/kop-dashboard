@@ -1,10 +1,16 @@
-.kpi-section {
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.dashboard-section {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.kpi-head {
+.dashboard-section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -12,11 +18,16 @@
   flex-wrap: wrap;
 }
 
-.kpi-head h2 {
+.dashboard-section-head h2 {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--text-h);
+}
+
+.dashboard-section-note {
+  font-size: 0.85rem;
+  color: var(--text);
 }
 
 .kpi-grid {
@@ -26,7 +37,7 @@
 }
 
 @media (max-width: 640px) {
-  .kpi-head {
+  .dashboard-section-head {
     flex-direction: column;
     align-items: flex-start;
   }

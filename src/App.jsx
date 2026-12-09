@@ -1,5 +1,4 @@
-import GlobalStatsContainer from './containers/GlobalStatsContainer.jsx'
-import CountriesContainer from './containers/CountriesContainer.jsx'
+import DashboardContainer from './containers/DashboardContainer.jsx'
 import './App.css'
 
 function App() {
@@ -8,12 +7,12 @@ function App() {
       <header className="app-header">
         <h1>Епідемстатистика</h1>
         <p className="app-subtitle">
-          Варіант 8 — disease.sh. Реальні дані з API, стани запиту, сортування таблиці країн.
+          Варіант 8 — disease.sh. Контрольована форма фільтрів, власні хуки (useDebounce, useFetch),
+          таблиця країн із сортуванням і KPI за вибраною вибіркою.
         </p>
       </header>
 
-      <GlobalStatsContainer />
-      <CountriesContainer />
+      <DashboardContainer />
     </main>
   )
 }

@@ -1,17 +1,13 @@
 // disease.sh API (без ключей) — URL-и та функції запитів для варіанту 8.
-// GET /v3/covid-19/all — глобальна статистика (форма mockGlobal ЛР1).
 // GET /v3/covid-19/countries?sort=cases — масив країн (форма mockCountries ЛР1).
+// API не підтримує серверну фільтрацію (тільки sort), тому параметри форми,
+// які приходять через useFetch, у запит не передаються — фільтрація й
+// агрегація відбуваються клієнтськи (utils/filterCountries.js, utils/kpi.js).
 
 const BASE_URL = 'https://disease.sh/v3/covid-19'
 
-export async function getGlobalStats() {
-  const response = await fetch(`${BASE_URL}/all`)
-  if (!response.ok) {
-    throw new Error(`Запит до статистики не вдався (HTTP ${response.status})`)
-  }
-  return response.json()
-}
-
+// У useFetch передається `getCountries` із параметрами форми; тут вони не йдуть
+// у URL, оскільки API таких параметрів не підтримує.
 export async function getCountries() {
   const response = await fetch(`${BASE_URL}/countries?sort=cases`)
   if (!response.ok) {
