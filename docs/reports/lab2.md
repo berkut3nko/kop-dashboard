@@ -1,49 +1,49 @@
-# ЛР 2 — Дані з API, стани запиту, сортування (варіант 8: disease.sh)
+# ЛР 2 - Дані з API, стани запиту, сортування (варіант 8: disease.sh)
 
-**Тема.** Дані з API, стани запиту, сортування — реальні дані з disease.sh замінюють mock-дані з ЛР1.
-**Мета.** Навчитися завантажувати реальні дані з зовнішнього API за допомогою хуків useState і useEffect, коректно обробляти стани завантаження та помилок, а також виводити й сортувати дані у вигляді таблиці/списку.
-**Варіант.** 8 — disease.sh (Епідемстатистика).
+**Тема.** Дані з API, стани запиту, сортування: реальні дані з disease.sh замінюють mock-дані з ЛР 1.
+**Мета.** Навчитися завантажувати дані із зовнішнього API за допомогою хуків useState і useEffect, правильно обробляти стани завантаження та помилки, а також виводити й сортувати дані в таблиці.
+**Варіант.** 8, disease.sh (епідемічна статистика).
 **Репозиторій.** https://git.ztu.edu.ua/ipz243_dos/kop-dashboard/-/tree/lab-2
 
 ## 1. Що зроблено
 
-Mock-дані (`src/data/mockData.js`) і компоненти ЛР1, які не потрібні в ЛР2 (`FilteredList`, `Counter`), видалені; `App.jsx` переписано як композиція двох контейнерів.
+Mock-дані (src/data/mockData.js) і компоненти з ЛР 1, які більше не потрібні (FilteredList, Counter), видалено. App.jsx тепер складається з двох контейнерів.
 
 ### 1. Завантаження даних через useEffect
 
-- `src/api/diseaseApi.js` — відокремлений модуль з URL-ами API та функціями `getGlobalStats()` (`GET /v3/covid-19/all`) і `getCountries()` (`GET /v3/covid-19/countries?sort=cases`). Функції кидають Error на HTTP-помилці; `getCountries()` перевіряє форму (`Array.isArray` → порожній масив).
-- `src/containers/GlobalStatsContainer.jsx` — при монтуванні (`useEffect` з `[]` deps) виконує `getGlobalStats()` і зберігає об'єкт у стані (`global`). Guard `cancelled` уникає оновлення стану після розмонтування (у StrictMode ефект виконується двічі).
-- `src/containers/CountriesContainer.jsx` — симетрично: `useEffect` → `getCountries()` → `useState(countries)`.
+- src/api/diseaseApi.js є окремим модулем з адресами API та функціями getGlobalStats() (GET /v3/covid-19/all) і getCountries() (GET /v3/covid-19/countries?sort=cases). Під час HTTP-помилки функції кидають Error, а getCountries() повертає порожній масив, якщо відповідь не є масивом.
+- src/containers/GlobalStatsContainer.jsx під час монтування (useEffect з порожнім масивом залежностей) викликає getGlobalStats() і зберігає результат у стані global. Прапорець cancelled не дає оновити стан після розмонтування, що важливо в StrictMode, де ефект виконується двічі.
+- src/containers/CountriesContainer.jsx працює так само: у useEffect викликає getCountries() і зберігає список у стані countries.
 
-### 2. Стани запиту (loading / error / empty)
+### 2. Стани запиту
 
-У кожному контейнері є стан `status` (`loading` / `error` / `empty` / `ready`) і `error` (рядок помилки з API), рендеряться умовно. Presentation-слой `src/components/StatusMessage/StatusMessage.jsx` — presentational-компонент (`kind`, `title`, `children`): `loading` — індикатор, `error` — `role="alert"` (доступність), `empty` — повідомлення «Немає даних».
+Кожен контейнер має стан status (loading, error, empty або ready) і рядок error з текстом помилки, а розмітка залежить від цього стану. Для показу станів використовується презентаційний компонент src/components/StatusMessage/StatusMessage.jsx з props kind, title і children: під час завантаження він показує індикатор, помилку виводить з role="alert" для екранних читачів, а для порожньої відповіді пише «Немає даних».
 
-### 3. Таблиця/список даних
+### 3. Таблиця даних
 
-`src/components/CountryTable/CountryTable.jsx` — презентаційна таблиця з 7 значущих колонок: країна, континент (переведений українською через локальний словник), випадки, смерті, одужали, активні, випадки на 1 млн. Рядки рендеряться зі сортованого масиву, отриманого через props. `key` — `countryInfo?.iso3 ?? country` (стабільне значення, стійке до `iso3 = null`). Числа форматуються через `formatNumber` (uk-UA).
+src/components/CountryTable/CountryTable.jsx є презентаційною таблицею із сімома колонками: країна, континент (українською, через невеликий словник), випадки, смерті, одужали, активні та випадки на 1 млн. Рядки будуються з уже відсортованого масиву, який приходить через props. Ключем рядка є countryInfo?.iso3 ?? country, тобто код країни, а якщо його немає, назва. Числа форматуються функцією formatNumber з українським форматом.
 
-### 4. Сортування (derived state)
+### 4. Сортування як похідний стан
 
-`src/containers/CountriesContainer.jsx` тримає `sortKey` і `sortDirection` (`'asc'`/`'desc'`). Відсортований масив — похідний: `useMemo` робить `[...countries].sort(...)` — оригінальний масив ніколи не мутується. Заголовки таблиці — клікабельні кнопки (`onSort(key)`): повторний клік на тому самому полю переключатиме напрямок, нове поле — ініціальний дефолт (текст країни — `asc`, числові показники — `desc`). Презентаційний компонент рендерить активне поле з `aria-pressed` і стрілкою напрямку.
+CountriesContainer.jsx зберігає sortKey і sortDirection (asc або desc). Відсортований масив не зберігається окремо, а обчислюється в useMemo як [...countries].sort(...), тому вихідний масив ніколи не змінюється. Заголовки таблиці є кнопками, які викликають onSort(key). Повторне натискання на той самий заголовок змінює напрямок, а натискання на інший заголовок вибирає нове поле з напрямком за замовчуванням: для назви країни за зростанням, для чисел за спаданням. Активний заголовок позначається атрибутом aria-pressed і стрілкою напрямку.
 
-### 5. Живі KPI
+### 5. KPI з реальних даних
 
-`src/containers/GlobalStatsContainer.jsx` підставляє картки з реальних даних: `buildKpiCards(global, mode)` (`src/utils/kpi.js`) рахує значення з полів API (`cases`, `deaths`, `active`, `recovered`) і бейдж «сьогодні» з дельт `todayCases`/`todayDeaths`/`todayRecovered`/активних (`todayCases - todayRecovered - todayDeaths`). `UnitsToggle` (`src/components/UnitsToggle/UnitsToggle.jsx`) переключатиме режим `'absolute'` ↔ `'perMillion'` (= value/population × 10⁶ через `perOneMillion`); обчислення — у `src/utils/kpi.js` (через `formatNumber` у `src/utils/format.js`). Картки рендеряться `KpiCard` (`src/components/KpiCard/KpiCard.jsx`) з props `title`, `value`, `unit`, `trend`, `tone`.
+GlobalStatsContainer.jsx будує картки з даних API функцією buildKpiCards(global, mode) з файлу src/utils/kpi.js. Значення беруться з полів cases, deaths, active і recovered, а позначка «сьогодні» рахується з todayCases, todayDeaths і todayRecovered (для активних це todayCases - todayRecovered - todayDeaths). Перемикач UnitsToggle змінює режим між absolute і perMillion, де значення ділиться на population і множиться на 10⁶. Картки показує компонент KpiCard з props title, value, unit, trend і tone.
 
 ### Композиція
 
-`src/App.jsx` компонує шапку + `GlobalStatsContainer` + `CountriesContainer`. Дані течуть вниз через props; вверх — лише callback'и (`onChange`, `onSort`).
+App.jsx складається зі шапки, GlobalStatsContainer і CountriesContainer. Дані передаються згори вниз через props, а вгору йдуть лише виклики onChange і onSort.
 
 ## 2. Таблиця критеріїв оцінювання
 
 | Критерій | Бали | Де виконано |
 |---|---|---|
-| Дані з API через useEffect у стані | 2 | `src/containers/GlobalStatsContainer.jsx` (`useEffect` → `getGlobalStats()` → `useState`) і `src/containers/CountriesContainer.jsx` (`useEffect` → `getCountries()` → `useState`); `src/api/diseaseApi.js` — функції запитів. Fetch виконується лише в ефекті; `cancelled` guard уникає оновлення стану після розмонтування. |
-| Таблиця/список (≥4–5 полів) | 2 | `src/components/CountryTable/CountryTable.jsx` — 7 колонок; даний `countries` отриманий через props зі стану `CountriesContainer.jsx`. |
-| Стани loading / error / empty, KPI з реальних даних | 1 | Три стани рендеряться через `src/components/StatusMessage/StatusMessage.jsx` у обох контейнерах; KPI — `buildKpiCards(global, mode)` з `global` з API. |
-| Сортування за ≥2 полями з напрямком (derived state) | 1 | `src/containers/CountriesContainer.jsx` — `useMemo` + `[...countries].sort(...)`; `sortKey`/`sortDirection` у стані; заголовки з перемиканням напрямку (`onSort`); `CountryTable` — `aria-pressed` + стрілка. |
-| Чистота коду, розділення логіки й виду, key, імутабельність | 2 | Container / presentational-розділення; `key` = `countryInfo?.iso3 ?? country`; імутабельні оновлення (`useState` з функціями-апдейтерами; `useMemo` вироблення нового масиву); без `console.log` і мертвого коду; UI — українською. |
+| Дані з API через useEffect у стані | 2 | GlobalStatsContainer.jsx і CountriesContainer.jsx викликають getGlobalStats() та getCountries() з src/api/diseaseApi.js усередині useEffect і зберігають результат через useState. Запит виконується лише в ефекті, а прапорець cancelled захищає від оновлення стану після розмонтування. |
+| Таблиця або список (не менше 4-5 полів) | 2 | src/components/CountryTable/CountryTable.jsx показує 7 колонок, дані приходять через props зі стану CountriesContainer.jsx. |
+| Стани loading, error, empty та KPI з реальних даних | 1 | Усі три стани показує StatusMessage.jsx в обох контейнерах. KPI будуються функцією buildKpiCards(global, mode) з даних API. |
+| Сортування щонайменше за 2 полями з напрямком (похідний стан) | 1 | CountriesContainer.jsx: useMemo з [...countries].sort(...), sortKey і sortDirection у стані, заголовки перемикають напрямок через onSort, CountryTable позначає активний заголовок через aria-pressed. |
+| Чистота коду, розділення логіки й виду, key, імутабельність | 2 | Логіка лежить у контейнерах, розмітка в презентаційних компонентах. Ключ рядка countryInfo?.iso3 ?? country. Стан оновлюється без мутацій, useMemo створює новий масив. У коді немає console.log і зайвого коду, інтерфейс українською. |
 
 ## 3. Як запустити
 
@@ -54,26 +54,17 @@ npm run build
 npm run lint
 ```
 
-> Додаткових залежностей не додано: стек залишається як у ЛР1 (Vite + React 19).
+Нових залежностей не додано, стек той самий, що й у ЛР 1: Vite і React 19.
 
-## 4. Питання до захисту (КОП-практики)
+## 4. Питання до захисту
 
-1. **Чому дані завантажуються через `useEffect`, а не в рендері?** Запит до API — side-effect. У рендері fetch повторювався б при кожному рендері; `useEffect` з `[]` deps дає одноразовий запуск при монтуванні, а функція cleanup (`cancelled` guard) уникає оновлення стану після розмонтування — і спрацьовує у StrictMode, де ефект виконується двічі.
-
-2. **Чому поділ контейнер/представлення?** Container володіє логікою (стан, запит, derived state), presentational — лише рендер через props. Це separation of concerns: таблицю можна перевикористовувати і тестувати без контейнера; контейнер передає дані через props.
-
-3. **Чому три стани рендеряться умовно?** `loading` під час запиту (індикатор, не порожня таблиця), `error` за помилки API (`role="alert"` для доступності), `empty` для порожнього відповіді. Це умовний рендеринг станів: UI відповідно відображає ситуацію.
-
-4. **Чому сортування — derived state?** Відсортований масив не мутує оригінал і не дублює стан; `useMemo` обчислює його з `[countries, sortKey, sortDirection]`. `[...countries].sort(...)` створює новий масив — оригінальний масив у `countries` ніколи не змінюється прямо.
-
-5. **Як працює перемикання прямо сортування?** `handleSort(key)`: повторний клік по тому самому полю переключає `sortDirection` (`asc` ↔ `desc`); нове поле — `sortKey` стає новим, `sortDirection` має дефолт (`country` → `asc`, числові — `desc`).
-
-6. **Який `key` використовується в таблиці і чому?** `iso3 ?? country`. `iso3` може бути `null` у деяких записів API; у цьому разі fallback на назву. Індекс масиву — недопустимий ключ (не стабільний при сортуванні, не ідентифікатор записи).
-
-7. **Як KPI перераховуються з реальних даних?** `buildKpiCards(global, mode)` рахує значення з `cases`, `deaths`, `active`, `recovered` і бейдж «сьогодні» з дельт `todayCases`/`todayDeaths`/`todayRecovered`/`active` (активні — `todayCases - todayRecovered - todayDeaths`). У режимі `perMillion` значення обчислюються як `value/population × 10⁶`.
-
-8. **Чому KPI і таблиця в окремних контейнерах?** Кожен контейнер має свої дані: KPI бачить лише `global`, таблиця бачить `countries`. `App` компонує їх без власного стану. Стан `mode` піднятий до контейнера KPI (там, де потрібні і перемикач, і картки), не до нижчого рівня.
-
-9. **Як оновлення стану імутабельні?** `useState` setters використовують функції-апдейтери; рядки таблиці формуються через `map`; `buildKpiCards` і `sorted` виробляють нові об'єкти/масиви; оригінал ніколи не мутирується прямо.
-
-10. **Чому UnitsToggle — controlled-компонент?** Стан `mode` у `GlobalStatsContainer` (там, де потрібні і перемикач, і картки); `UnitsToggle` отримує `mode` і `onChange` через props і сам не тримає стан. `aria-pressed` дає доступність вибору режиму.
+1. **Чому дані завантажуються в useEffect, а не під час рендеру?** Запит до API є побічним ефектом. Якби він був у рендері, то повторювався б при кожному рендері. useEffect з порожнім масивом залежностей виконується один раз після монтування, а cleanup з прапорцем cancelled не дає оновити стан після розмонтування, зокрема в StrictMode.
+2. **Навіщо ділити компоненти на контейнери та презентаційні?** Контейнер відповідає за стан, запит і обчислення, а презентаційний компонент лише показує те, що отримав через props. Так таблицю можна перевикористати й перевірити окремо від контейнера.
+3. **Як показуються стани запиту?** Під час завантаження показується індикатор, а не порожня таблиця. Під час помилки показується повідомлення з role="alert". Якщо API повернув порожній список, з'являється «Немає даних».
+4. **Чому відсортований масив є похідним станом?** Його не потрібно зберігати окремо, бо він повністю залежить від countries, sortKey і sortDirection. useMemo перераховує його лише тоді, коли змінюється щось із цього, а [...countries].sort(...) створює новий масив і не змінює вихідний.
+5. **Як працює зміна напрямку сортування?** handleSort(key) при повторному натисканні на те саме поле змінює напрямок з asc на desc і навпаки. Для нового поля встановлюється напрямок за замовчуванням: для країни за зростанням, для чисел за спаданням.
+6. **Який key використано в таблиці та чому?** Використано iso3, а якщо його немає (у деяких записах API він null), назву країни. Індекс масиву не підходить, бо після сортування він вказує вже на інший запис.
+7. **Як KPI рахуються з реальних даних?** buildKpiCards(global, mode) бере значення з cases, deaths, active і recovered, а позначку «сьогодні» з todayCases, todayDeaths і todayRecovered. У режимі perMillion значення ділиться на population і множиться на 10⁶.
+8. **Чому KPI і таблиця в різних контейнерах?** Кожен контейнер працює зі своїми даними: KPI з global, таблиця з countries. App лише складає їх разом і не має власного стану. Стан mode лежить у контейнері KPI, бо його потребують і перемикач, і картки.
+9. **Як забезпечено імутабельність стану?** Сетери useState отримують функції оновлення, рядки таблиці створюються через map, а buildKpiCards і сортування повертають нові об'єкти та масиви замість зміни старих.
+10. **Чому UnitsToggle є керованим компонентом?** Стан mode зберігається в GlobalStatsContainer, а UnitsToggle отримує mode і onChange через props і сам стану не має. Атрибут aria-pressed показує вибраний режим для екранних читачів.
