@@ -1,5 +1,5 @@
 import FormField from './FormField.jsx'
-import Input from '../atoms/Input/Input.jsx'
+import Input from '../../atoms/Input/Input.jsx'
 
 const meta = {
   title: 'Дизайн-система/Молекули/FormField',

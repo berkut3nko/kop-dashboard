@@ -1,5 +1,5 @@
 import SectionHeader from './SectionHeader.jsx'
-import ToggleGroup from '../molecules/ToggleGroup/ToggleGroup.jsx'
+import ToggleGroup from '../ToggleGroup/ToggleGroup.jsx'
 
 const meta = {
   title: 'Дизайн-система/Молекули/SectionHeader',

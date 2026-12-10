@@ -1,5 +1,5 @@
 import StatCard from './StatCard.jsx'
-import Badge from '../atoms/Badge/Badge.jsx'
+import Badge from '../../atoms/Badge/Badge.jsx'
 
 const meta = {
   title: 'Дизайн-система/Молекули/StatCard',
