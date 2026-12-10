@@ -1,7 +1,7 @@
 # ЛР 6 - Дизайн-система та Storybook (варіант 8: disease.sh)
 
-**Тема.** Створення власної бібліотеки UI-компонентів на дизайн-токенах з атомарною структурою та документацією у Storybook, перебудова дашборду виключно на цих компонентах.
-**Мета.** Навчитися виділяти повторювані елементи інтерфейсу у власну бібліотеку UI-компонентів з єдиними дизайн-токенами та документувати їх у Storybook. Результат — дашборд, перебудований на власну дизайн-систему.
+**Тема.** Власна бібліотека UI-компонентів на дизайн-токенах з атомарною структурою та документацією у Storybook, перебудова дашборду на цих компонентах.
+**Мета.** Навчитися виділяти повторювані елементи інтерфейсу у власну бібліотеку компонентів з єдиними дизайн-токенами, документувати їх у Storybook і зібрати з них дашборд.
 **Варіант.** 8, disease.sh (епідемічна статистика).
 **Репозиторій.** https://git.ztu.edu.ua/ipz243_dos/kop-dashboard/-/tree/lab-6
 
@@ -9,132 +9,66 @@
 
 ### 1. Дизайн-токени
 
-У src/ui/tokens.css описано CSS-змінні для двох тем: світла (--color-primary, --color-danger, --color-surface, --color-text, --color-border тощо) та темна через клас [data-theme="dark"]. У src/ui/tokens.js експортовано відповідні JS-об'єкти lightTokens і darkTokens та функцію getTokens(isDark), що повертає потрібний об'єкт. Усі візуальні константи (кольори, типографіка, відступи, радіуси, тіні) визначені лише тут — у компонентах немає «магічних» значень. Тема перемикається через src/store/theme.js, який ставить клас на кореневий елемент, тому CSS-змінні працюють на всіх сторінках.
+У src/ui/tokens.css описано CSS-змінні для кольорів (--color-primary, --color-danger, --color-surface, --color-text, --color-border та інші), шрифтів (--font-family, --font-size-xs...xl, --font-weight-*), відступів (--space-1...--space-10), радіусів і тіней. Світла тема задана в :root, темна перевизначає ті самі змінні в :root.theme-dark. У src/ui/tokens.js ті самі значення описані як об'єкти lightTokens і darkTokens, а функція getTokens(theme) повертає потрібний набір. Його використовує графік Recharts, бо кольори серій і осей передаються йому як значення, а не як CSS-змінні.
+
+Тему перемикає дія toggleTheme менеджера стану. Хук useThemeEffect у src/store/theme.js ставить на елемент html клас theme-dark, тому нові значення токенів одразу діють на всіх сторінках. Кольори, відступи, радіуси й тіні компоненти беруть лише з токенів.
 
 ### 2. Бібліотека компонентів
 
-Створено 15 переюзабельних UI-компонентів у src/ui/:
+У src/ui створено 15 компонентів, розкладених за атомарним дизайном.
 
-**Atoms (src/ui/atoms/):**
-- Badge — варіанти через variant (success, danger, warning, info), size (sm, md)
-- Button — variant (primary, secondary, danger, ghost), size (sm, md, lg), disabled
-- Card — children, padding
-- Input — type, placeholder, error, value, onChange
-- Select — options, value, onChange
-- Spinner — size
-- Table — columns, data, renderRow
+**Атоми (src/ui/atoms).** Badge (variant: success, danger, warning, info; size: sm, md), Button (variant: primary, secondary, danger, ghost; size: sm, md, lg; disabled), Card, Input, Select, Spinner, Table (columns, data, renderRow).
 
-**Molecules (src/ui/molecules/):**
-- FormField — label, error, children (обгортає Input/Select)
-- SectionHeader — title, subtitle, children (дії праворуч)
-- StatCard — label, value, icon, trend
-- StatRow — items[], column (рядок KPI-показників)
-- ToggleGroup — options, active, onChange (перемикач)
+**Молекули (src/ui/molecules).** FormField (підпис і повідомлення про помилку навколо поля), SectionHeader (заголовок, підзаголовок і дії праворуч), StatCard (показник на основі Card), StatRow (рядок показників), ToggleGroup (перемикач з кнопок Button).
 
-**Organisms (src/ui/organisms/):**
-- DataTable — columns, data, sortKey, sortDirection, onSort, renderRow
-- FilterPanel — fields[], onSubmit, onReset (панель фільтрів)
-- StatusMessage — status (loading, error, empty), message
+**Організми (src/ui/organisms).** DataTable (таблиця Table із сортуванням за кнопками в заголовках), FilterPanel (форма фільтрів з Card, FormField, Input, Select і Button), StatusMessage (стани завантаження, помилки й порожнього результату з Spinner, Badge і Card).
 
-Кожен компонент приймає всі дані через props і не знає про дашборд, менеджер стану чи API.
+Кожен рівень спирається лише на нижчі рівні. Компоненти отримують усі дані через props і не імпортують менеджер стану чи API. Бібліотека має одну точку входу src/ui/index.js, звідки контейнери й сторінки імпортують компоненти.
 
-### 3. Атомарна структура
+### 3. Storybook
 
-Організація за atomic design:
-- **atoms** — найпростіші елементи без залежностей від інших UI-компонентів
-- **molecules** — комбинація atom-ів (FormField обгортає Input, StatCard використовує Card, ToggleGroup будується з Button)
-- **organisms** — складні блоки (DataTable використовує Table, FilterPanel використовує FormField, StatusMessage використовує Spinner)
+Підключено Storybook 11 (@storybook/react-vite) з доповненнями docs і a11y. Конфігурація лежить у .storybook/main.js та .storybook/preview.jsx, а спільні налаштування описано в src/ui/stories/preview.jsx: підключення токенів, перемикач теми на панелі Storybook і маршрутизатор для компонентів із посиланнями. Для кожного з 15 компонентів є файл історій поруч із компонентом, разом 51 історія з різними варіантами, розмірами й станами. Наприклад, для Button показано всі варіанти й неактивний стан, для Input поле з помилкою, для StatusMessage завантаження, помилку й порожній результат, для DataTable сортування.
 
-Усі компоненти експортовано через src/ui/index.js як публічний API бібліотеки.
+### 4. Перебудова дашборду
 
-### 4. Storybook
+Контейнери й сторінки зібрано з компонентів бібліотеки:
 
-Підключено Storybook 11.0.3 через .storybook/main.js та .storybook/preview.js. Для кожного компонента написано story з демонстрацією варіантів та станів:
-- Badge.stories.jsx — усі варіанти variant, size
-- Button.stories.jsx — variant, size, disabled
-- Card.stories.jsx — children
-- Input.stories.jsx — різні type, error стан
-- Select.stories.jsx — options
-- Spinner.stories.jsx — size
-- Table.stories.jsx — columns, data
-- FormField.stories.jsx — label, error
-- SectionHeader.stories.jsx — title, actions
-- StatCard.stories.jsx — label, value, trend
-- StatRow.stories.jsx — items
-- ToggleGroup.stories.jsx — options, active
-- DataTable.stories.jsx — sort
-- FilterPanel.stories.jsx — fields
-- StatusMessage.stories.jsx — loading, error, empty
+- DashboardContainer: StatCard для показників, Badge, DataTable для таблиці країн, ToggleGroup для режиму показників, SectionHeader і StatusMessage;
+- FilterPanelContainer: будує опис полів і передає його в FilterPanel;
+- ChartSection і CountryTimelineContainer: SectionHeader, ToggleGroup для типу графіка, StatusMessage;
+- FavoritesPanel: SectionHeader, StatusMessage, Button;
+- CountryPage: StatCard, StatRow, Badge, Button, StatusMessage.
 
-Storybook запускається командою npm run storybook.
-
-### 5. Рефакторинг дашборду
-
-Головна сторінка (src/pages/DashboardPage.jsx) та сторінка деталей (src/pages/CountryPage.jsx) перебудовані виключно на компонентах дизайн-системи:
-- src/containers/DashboardContainer.jsx використовує StatRow, DataTable, FilterPanel (через контейнер), ToggleGroup, StatusMessage
-- src/containers/ChartSection.jsx використовує SectionHeader, ToggleGroup, StatusMessage
-- src/containers/CountryTimelineContainer.jsx використовує SectionHeader, ToggleGroup, StatusMessage
-- src/containers/FilterPanelContainer.jsx будує fields масив і передає у ui FilterPanel
-- src/containers/FavoritesPanel.jsx використовує Card, Badge, Button
-- src/pages/CountryPage.jsx використовує Card, Badge, Button, StatCard
-
-Видалено старі дубльовані компоненти: src/components/ChartTypeToggle, CountryTable, FilterPanel, FavoriteButton, KpiCard, StatusMessage, UnitsToggle — їх місце зайняли ui-компоненти. Прибрано дубльований інлайн-CSS: усі стилі у *.css файлах ui-компонентів, що читають токени.
-
-Поведінка не зламана: фільтри, дебаунс, графік Recharts, обране, тема працюють як і раніше.
+Старі компоненти ChartTypeToggle, CountryTable, FavoriteButton, FilterPanel, KpiCard, StatusMessage і UnitsToggle з src/components видалено, бо їх замінили компоненти бібліотеки. У src/components лишився тільки CountriesChart: він бере тему з менеджера стану, тому не належить до бібліотеки. Фільтри, затримка пошуку, графік, обране й тема працюють так само, як у ЛР 5. Команди npm run build, npm run lint і npm run build-storybook виконуються без помилок.
 
 ## 2. Таблиця критеріїв оцінювання
 
 | Критерій | Бали | Де виконано |
 |---|---|---|
-| Переїзд на власну дизайн систему | 10 | src/ui/tokens.css (CSS-змінні для світлої/темної тем), src/ui/tokens.js (JS-об'єкти lightTokens, darkTokens, getTokens). Усі 15 UI-компонентів у src/ui/atoms, src/ui/molecules, src/ui/organisms читають лише токени. Дашборд перебудований на цих компонентах: DashboardContainer, ChartSection, CountryTimelineContainer, FilterPanelContainer, FavoritesPanel, CountryPage. Старі дубльовані компоненти видалено. |
-| Переїзд на кастомну готову дизайн систему | 5 | Не виконано — реалізовано власну дизайн-систему (вищий критерій). |
+| Переїзд на власну дизайн-систему | 10 | Токени в src/ui/tokens.css і src/ui/tokens.js, 15 компонентів у src/ui/atoms, src/ui/molecules, src/ui/organisms, історії Storybook для кожного. Дашборд зібрано з цих компонентів, старі компоненти видалено. |
+| Переїзд на готову дизайн-систему | 5 | Не обрано: критерії взаємовиключні, виконано варіант із власною дизайн-системою. |
 
-## 3. Вимоги
-
-- **Усі візуальні константи — лише через токени.** Виконано: src/ui/tokens.css та tokens.js — єдине джерело. У жодному ui-компоненті немає «магічних» значень кольорів чи відступів.
-- **Кожен UI-компонент — переюзабельний, без прив'язки до даних дашборду.** Виконано: усі компоненти приймають дані через props, не імпортують store чи API.
-- **Мінімум 5–6 компонентів, покритих story.** Виконано: 15 компонентів, для кожного є .stories.jsx файл.
-- **Дашборд зібраний з компонентів бібліотеки; поведінка не зламана.** Виконано: контейнери та сторінки використовують лише ui-компоненти; build і lint проходять, фільтри/графік/обране/тема працюють.
-- **Consistency: однакові кнопки/картки/відступи по всьому застосунку.** Виконано: однакові токени для всіх компонентів, однакові відступи через --spacing-*, однакові кнопки через Button.
-
-## 4. Як запустити
+## 3. Як запустити
 
 ```bash
-npm install        # встановити залежності
-npm run dev        # запустити dev-сервер (localhost:5173)
-npm run storybook  # запустити Storybook (localhost:6006)
-npm run build      # побудувати production-білд
-npm run lint       # перевірити код (oxlint)
+npm install
+npm run dev
+npm run storybook
+npm run build
+npm run lint
 ```
 
-## 5. Питання для захисту
+Застосунок відкривається на порті 5173, Storybook на порті 6006. Додано залежності storybook і @storybook/react-vite версії 11 з доповненнями docs і a11y.
 
-**1. Що таке дизайн-токени і де вони зберігаються у проєкті?**
-Дизайн-токени — це іменовані константи для візуальних властивостей (кольори, шрифти, відступи, радіуси, тіні). У проєкті вони зберігаються у src/ui/tokens.css як CSS-змінні та у src/ui/tokens.js як JS-об'єкти. Це єдине джерело істини: жоден компонент не визначає власні кольори чи відступи.
+## 4. Питання до захисту
 
-**2. Як реалізовано переключення між світлою та темною темою?**
-Тема зберігається у менеджері стану (src/store/dashboardStore.js) і перемикається дією toggleTheme. src/store/theme.js ставить клас [data-theme="dark"] на кореневий елемент. CSS-змінні в tokens.css мають два набори: базові (світла тема) та перезаписані в [data-theme="dark"] (темна тема). Усі компоненти читають змінні через var(--color-*), тому автоматично отримують потрібні значення.
-
-**3. Яка структура атомарного дизайну і як вона організована тут?**
-Atomic design поділяє UI на atoms (найпростіші елементи: Button, Input), molecules (комбінація atom-ів: FormField обгортає Input), organisms (складні блоки: FilterPanel, DataTable). У проєкті: src/ui/atoms/, src/ui/molecules/, src/ui/organisms/. Кожен рівень залежить лише від нижчих.
-
-**4. Навіщо Storybook і що в ньому є?**
-Storybook — інструмент для документації та розробки UI-компонентів ізолéно від застосунку. Тут є stories для всіх 15 компонентів з демонстрацією варіантів (Button: primary/secondary/danger, Badge: success/danger/warning, Input: error стан тощо). Це публічний API бібліотеки: розробник бачить, які props підтримує компонент і як він виглядає.
-
-**5. Чому контейнери не можуть напряму використовувати ui-компоненти, а лише через props?**
-UI-компоненти мають бути презентаційними: вони приймають дані через props і не знають про дашборд. Контейнери (напр. FilterPanelContainer) читають стан через селектори, обчислюють fields масив і передають у ui FilterPanel як props. Це відділяє презентацію від даних і робить компоненти переюзабельними.
-
-**6. Що таке ToggleGroup і де він використовується?**
-ToggleGroup (src/ui/molecules/ToggleGroup) — перемикач з набором опцій. Приймає options[], active, onChange. Використовується для вибору типу графіка (line/bar) у ChartSection і CountryTimelineContainer, а також для перемикання режиму показників. раніше були окремі компоненти ChartTypeToggle та UnitsToggle — тепер один універсальний ToggleGroup.
-
-**7. Як DataTable відрізняється від Table?**
-Table (atom) — базова таблиця: columns, data, renderRow. DataTable (organism) — розширена таблиця з сортуванням: sortKey, sortDirection, onSort. DataTable обгортає Table і додає заголовки-кнопки для сортування. На дашборді використовується DataTable, тому рядки можна сортувати.
-
-**8. Чи зламалася поведінка після рефакторингу?**
-Ні. Фільтри працюють через FilterPanelContainer, який будує fields масив і передає у ui FilterPanel. Дебаунс лишився у src/hooks/useDebounce.js. Графік Recharts у src/components/CountriesChart не змінювався (він залишається в src/components, бо читає тему зі store). Обране працює через toggleFavorite у менеджері стану. Build і lint проходять без помилок.
-
-**9. Чому CountryTable і KpiCard видалено, а DataTable і StatCard лишились?**
-CountryTable був дублем DataTable з жорстко зашитими колонками країни — тепер DataTable універсальний і приймає columns через props. KpiCard був дублем StatCard — StatCard універсальніший (label, value, icon, trend). Видалені старі компоненти замінено ui-версіями, дашборд перебудовано на них.
-
-**10. Який публічний API бібліотеки і як його імпортувати?**
-Усі компоненти експортовано через src/ui/index.js. Імпорт: `import { Button, Card, DataTable, FilterPanel } from '../../ui'` (або `@/ui` якщо налаштовано). Це єдиний вхід — не треба знати внутрішню структуру atoms/molecules/organisms.
+1. **Що таке дизайн-токени і де вони зберігаються?** Це іменовані значення візуальних властивостей: кольорів, шрифтів, відступів, радіусів, тіней. У проєкті вони лежать у src/ui/tokens.css як CSS-змінні та в src/ui/tokens.js як об'єкти. Компоненти не задають власних кольорів чи відступів, а беруть їх із токенів.
+2. **Як перемикається світла й темна тема?** Тема зберігається в менеджері стану й змінюється дією toggleTheme. Хук useThemeEffect ставить на елемент html клас theme-dark, а в tokens.css для :root.theme-dark перевизначено ті самі змінні. Компоненти читають змінні через var(), тому отримують нові значення без змін у своєму коді.
+3. **Що таке атомарний дизайн і як він застосований тут?** Інтерфейс ділиться на атоми (найпростіші елементи, як Button чи Input), молекули (невеликі поєднання атомів, як FormField чи StatCard) та організми (більші блоки, як FilterPanel чи DataTable). У проєкті це теки src/ui/atoms, src/ui/molecules і src/ui/organisms, і кожен рівень залежить лише від нижчих.
+4. **Навіщо Storybook?** Він показує кожен компонент окремо від застосунку з різними props, тому компонент можна розробляти й перевіряти без запуску дашборду. На панелі Storybook можна перемкнути тему й побачити, як компонент виглядає з темними токенами. Історії також служать документацією: з них видно, які props підтримує компонент.
+5. **Чому компоненти бібліотеки не читають менеджер стану?** Компоненти бібліотеки презентаційні: вони отримують дані й обробники через props і нічого не знають про дашборд. Стан читають контейнери, наприклад FilterPanelContainer, і передають його в FilterPanel. Тому той самий компонент можна використати в іншому застосунку або показати в Storybook з вигаданими даними.
+6. **Що таке ToggleGroup і де він використовується?** Це перемикач із набору кнопок Button, який приймає options, active і onChange. Він вибирає тип графіка в ChartSection і CountryTimelineContainer та режим показників на дашборді. Раніше для цього були два окремі компоненти, ChartTypeToggle і UnitsToggle, тепер їх замінив один.
+7. **Чим DataTable відрізняється від Table?** Table є атомом і лише малює колонки й рядки. DataTable є організмом: він використовує Table і додає кнопки сортування в заголовках через sortKey, sortDirection і onSort. На дашборді використано DataTable, тому таблицю країн можна сортувати.
+8. **Чи не зламалася поведінка після перебудови?** Ні. Фільтри передаються через FilterPanelContainer у FilterPanel, затримка пошуку лишилася в src/hooks/useDebounce.js, обране працює через toggleFavorite у менеджері стану. Графік CountriesChart бере кольори з getTokens, тому теж реагує на тему. Збірка застосунку, збірка Storybook і перевірка lint проходять без помилок.
+9. **Чому CountryTable і KpiCard видалено?** CountryTable мав жорстко задані колонки країн і дублював таблицю. Тепер DataTable приймає колонки через props і підходить для будь-яких даних. KpiCard так само замінив загальніший StatCard, тому старі компоненти стали зайвими.
+10. **Як імпортувати компоненти бібліотеки?** Усі компоненти експортовано з src/ui/index.js, тому контейнер імпортує їх з одного місця, наприклад DataTable і StatusMessage з ../ui/index.js. Контейнерам не треба знати, на якому рівні лежить компонент.
