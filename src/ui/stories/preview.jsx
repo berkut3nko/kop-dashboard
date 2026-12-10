@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { MemoryRouter } from 'react-router'
-// Токени палітри приїздять із застосунку: у документі їх імпортує src/main.jsx,
+// Токени підключено тут так само, як у src/main.jsx застосунку,
 // тому Storybook показує ті самі значення, що й дашборд.
+import '../tokens.css'
 import '../../index.css'
 import './preview.css'
 
