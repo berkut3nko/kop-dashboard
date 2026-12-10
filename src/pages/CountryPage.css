@@ -8,7 +8,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--accent);
+  color: var(--color-primary);
   text-decoration: none;
   font-size: 0.95rem;
   font-weight: 600;
@@ -29,10 +29,10 @@
 }
 
 .country-detail {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -57,14 +57,14 @@
   margin: 0;
   font-size: 1.75rem;
   font-weight: 700;
-  color: var(--text-h);
+  color: var(--color-text-strong);
 }
 
 .country-detail-badge {
   display: inline-block;
   padding: 4px 12px;
-  background: var(--accent-bg);
-  color: var(--accent);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
   border-radius: 999px;
   font-size: 0.85rem;
   font-weight: 600;
@@ -85,8 +85,8 @@
 }
 
 .country-detail-metric {
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 16px;
   display: flex;
@@ -98,7 +98,7 @@
   margin: 0;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text);
+  color: var(--color-text);
 }
 
 .country-detail-metric-value {
@@ -111,13 +111,13 @@
 .country-detail-metric-number {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--text-h);
+  color: var(--color-text-strong);
   line-height: 1.1;
 }
 
 .country-detail-metric-unit {
   font-size: 0.8rem;
-  color: var(--text);
+  color: var(--color-text);
 }
 
 .country-detail-secondary {
@@ -125,7 +125,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  background: var(--bg);
+  background: var(--color-bg);
   border-radius: 8px;
 }
 
@@ -137,13 +137,13 @@
 
 .country-detail-secondary-label {
   font-size: 0.9rem;
-  color: var(--text);
+  color: var(--color-text);
 }
 
 .country-detail-secondary-value {
   font-size: 1.1rem;
   font-weight: 600;
-  color: var(--text-h);
+  color: var(--color-text-strong);
 }
 
 .country-detail-info {
@@ -151,7 +151,7 @@
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--color-border);
 }
 
 .country-detail-info-item {
@@ -163,11 +163,11 @@
 .country-detail-info-label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--text);
+  color: var(--color-text);
 }
 
 .country-detail-info-value {
   font-size: 0.95rem;
-  color: var(--text-h);
+  color: var(--color-text-strong);
   font-family: 'Courier New', monospace;
 }

@@ -4,9 +4,9 @@
 }
 
 .countries-chart .recharts-cartesian-axis-tick-value {
-  fill: var(--text);
+  fill: var(--color-text);
 }
 
 .countries-chart .recharts-legend-item-text {
-  color: var(--text);
+  color: var(--color-text);
 }

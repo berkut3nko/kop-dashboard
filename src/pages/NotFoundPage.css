@@ -11,30 +11,30 @@
   margin: 0;
   font-size: 2rem;
   font-weight: 700;
-  color: var(--text-h);
+  color: var(--color-text-strong);
 }
 
 .not-found p {
   margin: 0;
   font-size: 1rem;
-  color: var(--text);
+  color: var(--color-text);
 }
 
 .not-found-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--accent);
+  color: var(--color-primary);
   text-decoration: none;
   font-weight: 600;
   font-size: 0.95rem;
   padding: 10px 16px;
   border-radius: 8px;
-  background: var(--accent-bg);
+  background: var(--color-primary-soft);
   transition: background 0.2s;
 }
 
 .not-found-link:hover {
-  background: var(--accent);
+  background: var(--color-primary);
   color: #ffffff;
 }
