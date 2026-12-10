@@ -1,0 +1,26 @@
+.ui-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+
+.ui-card--raised {
+  box-shadow: var(--shadow-card);
+}
+
+.ui-card--none {
+  padding: 0;
+}
+
+.ui-card--sm {
+  padding: var(--space-3);
+}
+
+.ui-card--md {
+  padding: var(--space-5);
+}
+
+.ui-card--lg {
+  padding: var(--space-6);
+}

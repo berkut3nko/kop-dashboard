@@ -2,8 +2,8 @@ import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { useDashboardStore } from '../store/dashboardStore.js'
 import { selectCountries, selectFavorites } from '../store/selectors.js'
-import FavoriteButton from '../components/FavoriteButton/FavoriteButton.jsx'
-import StatusMessage from '../components/StatusMessage/StatusMessage.jsx'
+import { StatusMessage, SectionHeader } from '../ui/index.js'
+import Button from '../ui/atoms/Button/Button.jsx'
 import { countryKey } from '../utils/countryKey.js'
 import { formatNumber } from '../utils/format.js'
 import './FavoritesPanel.css'
@@ -24,12 +24,10 @@ function FavoritesPanel() {
 
   return (
     <section className="favorites-panel" aria-label="Обране">
-      <div className="dashboard-section-head">
-        <h2>Обране</h2>
-        <span className="dashboard-section-note">
-          {favorites.length === 0 ? 'Поки що порожньо' : `${favorites.length} у списку`}
-        </span>
-      </div>
+      <SectionHeader
+        title="Обране"
+        note={favorites.length === 0 ? 'Поки що порожньо' : `${favorites.length} у списку`}
+      />
 
       {favorites.length === 0 ? (
         <StatusMessage kind="empty" title="Немає обраних країн">
@@ -43,11 +41,14 @@ function FavoritesPanel() {
                 {country.country}
               </Link>
               <span className="favorites-item-value">{formatNumber(country.cases ?? 0)} випадків</span>
-              <FavoriteButton
-                isFavorite
-                onToggle={() => toggleFavorite(key)}
-                label={`Видалити ${country.country} з обраного`}
-              />
+              <Button
+                variant="secondary"
+                pressed
+                ariaLabel={`Видалити ${country.country} з обраного`}
+                onClick={() => toggleFavorite(key)}
+              >
+                <span aria-hidden="true">★</span>
+              </Button>
             </li>
           ))}
         </ul>

@@ -1,0 +1,43 @@
+.ui-status-message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-align: left;
+}
+
+.ui-status-message-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ui-status-message-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-strong);
+}
+
+.ui-status-message-text {
+  margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+}
+
+.ui-status-message--loading {
+  border-style: dashed;
+}
+
+.ui-status-message--empty {
+  border-style: dashed;
+  background: var(--color-bg);
+}
+
+.ui-status-message--error {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-soft);
+}
+
+.ui-status-message--error .ui-status-message-text {
+  color: var(--color-danger);
+}

@@ -4,10 +4,10 @@ import { useFetch } from '../hooks/useFetch.js'
 import { useDashboardStore } from '../store/dashboardStore.js'
 import { selectIsFavorite } from '../store/selectors.js'
 import { formatNumber } from '../utils/format.js'
-import StatusMessage from '../components/StatusMessage/StatusMessage.jsx'
-import FavoriteButton from '../components/FavoriteButton/FavoriteButton.jsx'
-import CountryTimelineContainer from '../containers/CountryTimelineContainer.jsx'
+import { StatusMessage, StatCard, StatRow, Badge } from '../ui/index.js'
 import { Link } from 'react-router'
+import CountryTimelineContainer from '../containers/CountryTimelineContainer.jsx'
+import Button from '../ui/atoms/Button/Button.jsx'
 import './CountryPage.css'
 
 const CONTINENT_LABELS = {
@@ -20,22 +20,16 @@ const CONTINENT_LABELS = {
 }
 
 function ContinentBadge({ continent }) {
-  return (
-    <span className="country-detail-badge">
-      {CONTINENT_LABELS[continent] ?? continent ?? '—'}
-    </span>
-  )
+  return <Badge tone="neutral">{CONTINENT_LABELS[continent] ?? continent ?? '—'}</Badge>
 }
 
 function MetricCard({ title, value, unit = '' }) {
   return (
-    <div className="country-detail-metric">
-      <h3 className="country-detail-metric-title">{title}</h3>
-      <p className="country-detail-metric-value">
-        <span className="country-detail-metric-number">{formatNumber(value)}</span>
-        {unit ? <span className="country-detail-metric-unit">{unit}</span> : null}
-      </p>
-    </div>
+    <StatCard
+      title={title}
+      value={formatNumber(value)}
+      unit={unit}
+    />
   )
 }
 
@@ -65,33 +59,14 @@ function CountryDetail({ country }) {
       </div>
 
       <div className="country-detail-secondary">
-        <div className="country-detail-secondary-item">
-          <span className="country-detail-secondary-label">Випадки на 1 млн</span>
-          <span className="country-detail-secondary-value">
-            {formatNumber(Math.round(country.casesPerOneMillion ?? 0))}
-          </span>
-        </div>
-        <div className="country-detail-secondary-item">
-          <span className="country-detail-secondary-label">Смерті на 1 млн</span>
-          <span className="country-detail-secondary-value">
-            {formatNumber(Math.round(country.deathsPerOneMillion ?? 0))}
-          </span>
-        </div>
+        <StatRow label="Випадки на 1 млн" value={formatNumber(Math.round(country.casesPerOneMillion ?? 0))} />
+        <StatRow label="Смерті на 1 млн" value={formatNumber(Math.round(country.deathsPerOneMillion ?? 0))} />
       </div>
 
       <div className="country-detail-info">
-        <div className="country-detail-info-item">
-          <span className="country-detail-info-label">Код ISO3</span>
-          <span className="country-detail-info-value">{country.countryInfo?.iso3 ?? '—'}</span>
-        </div>
-        <div className="country-detail-info-item">
-          <span className="country-detail-info-label">Код ISO2</span>
-          <span className="country-detail-info-value">{country.countryInfo?.iso2 ?? '—'}</span>
-        </div>
-        <div className="country-detail-info-item">
-          <span className="country-detail-info-label">ID</span>
-          <span className="country-detail-info-value">{country.countryInfo?._id ?? '—'}</span>
-        </div>
+        <StatRow label="Код ISO3" value={country.countryInfo?.iso3 ?? '—'} />
+        <StatRow label="Код ISO2" value={country.countryInfo?.iso2 ?? '—'} />
+        <StatRow label="ID" value={country.countryInfo?._id ?? '—'} />
       </div>
     </div>
   )
@@ -109,11 +84,14 @@ function CountryPage() {
         <Link to="/" className="country-page-back">
           Назад до дашборду
         </Link>
-        <FavoriteButton
-          isFavorite={isFavorite}
-          onToggle={() => toggleFavorite(iso3)}
-          label={isFavorite ? 'Видалити країну з обраного' : 'Додати країну в обране'}
-        />
+        <Button
+          variant={isFavorite ? 'secondary' : 'ghost'}
+          pressed={isFavorite}
+          ariaLabel={isFavorite ? 'Видалити країну з обраного' : 'Додати країну в обране'}
+          onClick={() => toggleFavorite(iso3)}
+        >
+          <span aria-hidden="true">{isFavorite ? '★' : '☆'}</span>
+        </Button>
       </div>
 
       {error ? (

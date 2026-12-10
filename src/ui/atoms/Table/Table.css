@@ -1,0 +1,107 @@
+.ui-table-wrap {
+  width: 100%;
+  overflow: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.ui-table-wrap--bordered {
+  box-shadow: var(--shadow-card);
+}
+
+.ui-table-wrap--flush {
+  max-height: 520px;
+}
+
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-md);
+}
+
+.ui-table-head-cell {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-strong);
+  text-align: left;
+}
+
+.ui-table-head-cell--numeric {
+  text-align: right;
+}
+
+.ui-table-sort {
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-strong);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ui-table-sort:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.ui-table-sort:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.ui-table-sort[aria-pressed='true'] {
+  color: var(--color-primary);
+}
+
+.ui-table-cell {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-align: left;
+}
+
+.ui-table-cell--numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-strong);
+}
+
+.ui-table-cell--strong {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-strong);
+  white-space: nowrap;
+}
+
+.ui-table-cell--muted {
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.ui-table-body-row:last-child .ui-table-cell {
+  border-bottom: none;
+}
+
+.ui-table-body-row--highlighted .ui-table-cell {
+  background: var(--color-primary-soft);
+}
+
+.ui-table-body-row--interactive {
+  cursor: pointer;
+}
+
+.ui-table-body-row--interactive:hover .ui-table-cell {
+  background: var(--color-primary-soft);
+}

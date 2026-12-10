@@ -5,10 +5,9 @@ import { useDebounce } from '../hooks/useDebounce.js'
 import { filterCountries, validateFilters } from '../utils/filterCountries.js'
 import { aggregateCountries, buildKpiCards } from '../utils/kpi.js'
 import { toChartPoints } from '../utils/chart.js'
-import CountryTable from '../components/CountryTable/CountryTable.jsx'
-import KpiCard from '../components/KpiCard/KpiCard.jsx'
-import StatusMessage from '../components/StatusMessage/StatusMessage.jsx'
-import UnitsToggle from '../components/UnitsToggle/UnitsToggle.jsx'
+import { formatNumber } from '../utils/format.js'
+import { countryKey } from '../utils/countryKey.js'
+import { DataTable, StatusMessage, StatCard, ToggleGroup, SectionHeader, Badge } from '../ui/index.js'
 import ChartSection from './ChartSection.jsx'
 import FavoritesPanel from './FavoritesPanel.jsx'
 import FilterPanelContainer from './FilterPanelContainer.jsx'
@@ -20,6 +19,55 @@ import {
   selectSortKey,
 } from '../store/selectors.js'
 import './DashboardContainer.css'
+
+// Конвертує KPI-картку у формат StatCard з Badge для тренду.
+function buildStatCard(card) {
+  const badge = card.trend ? (
+    <Badge tone={card.tone === 'positive' ? 'success' : card.tone === 'negative' ? 'danger' : 'neutral'}>
+      {card.trend}
+    </Badge>
+  ) : null
+
+  return {
+    key: card.id,
+    title: card.title,
+    value: formatNumber(card.value),
+    unit: card.unit,
+    badge,
+  }
+}
+
+// Конвертує країну у рядок для DataTable.
+function buildTableRow(country, favorites, continentLabels) {
+  const key = countryKey(country)
+  const isFavorite = favorites.includes(key)
+
+  return {
+    key,
+    title: country.country,
+    continentLabel: continentLabels[country.continent] ?? country.continent ?? '—',
+    cases: formatNumber(country.cases ?? 0),
+    deaths: formatNumber(country.deaths ?? 0),
+    recovered: formatNumber(country.recovered ?? 0),
+    active: formatNumber(country.active ?? 0),
+    casesPerOneMillion: formatNumber(Math.round(country.casesPerOneMillion ?? 0)),
+    isFavorite,
+  }
+}
+
+const CONTINENT_LABELS = {
+  'North America': 'Північна Америка',
+  'South America': 'Південна Америка',
+  Europe: 'Європа',
+  Asia: 'Азія',
+  Africa: 'Африка',
+  Oceania: 'Океанія',
+}
+
+const UNITS_MODE_OPTIONS = [
+  { value: 'absolute', label: 'Загальні' },
+  { value: 'perMillion', label: 'На 1 млн' },
+]
 
 // Контейнер дашборду: надсилає запит до API, пише результат у менеджер стану
 // (кеш даних) і будує похідні вибірки. Фільтри, сортування, обране та тип графіка
@@ -69,6 +117,9 @@ function DashboardContainer() {
   )
   const chartPoints = useMemo(() => toChartPoints(sorted), [sorted])
 
+  const statCards = useMemo(() => cards.map(buildStatCard), [cards])
+  const tableRows = useMemo(() => sorted.map((country) => buildTableRow(country, favorites, CONTINENT_LABELS)), [sorted, favorites])
+
   const hasData = countries !== null
   const showContent = !error && hasData && filtered.length > 0
 
@@ -102,46 +153,41 @@ function DashboardContainer() {
 
       {showContent ? (
         <>
-          <section className="dashboard-section" aria-label="Ключові показники">
-            <div className="dashboard-section-head">
-              <h2>Ключові показники</h2>
-              <span className="dashboard-section-note">Підсумки по вибраним країнам</span>
-              <UnitsToggle mode={filters.mode} onChange={setMode} />
-            </div>
-            <div className="kpi-grid">
-              {cards.map((card) => (
-                <KpiCard
-                  key={card.id}
-                  title={card.title}
-                  value={card.value}
-                  unit={card.unit}
-                  trend={card.trend}
-                  tone={card.tone}
-                />
-              ))}
-            </div>
-          </section>
+          <SectionHeader
+            title="Ключові показники"
+            note="Підсумки по вибраним країнам"
+            actions={<ToggleGroup options={UNITS_MODE_OPTIONS} value={filters.mode} onChange={setMode} label="Режим відображення показників" />}
+          />
+          <div className="kpi-grid">
+            {statCards.map((card) => (
+              <StatCard
+                key={card.key}
+                title={card.title}
+                value={card.value}
+                unit={card.unit}
+                badge={card.badge}
+              />
+            ))}
+          </div>
 
           <ChartSection points={chartPoints} />
 
-          <section className="dashboard-section" aria-label="Таблиця країн">
-            <div className="dashboard-section-head">
-              <h2>Країни</h2>
-              <span className="dashboard-section-note">
-                {loading
-                  ? 'Оновлення даних…'
-                  : `${filtered.length} з ${countries.length} країн · натисніть заголовок стовпця, щоб сортувати`}
-              </span>
-            </div>
-            <CountryTable
-              countries={sorted}
-              sortKey={sortKey}
-              sortDirection={sortDirection}
-              onSort={requestSort}
-              favorites={favorites}
-              onToggleFavorite={toggleFavorite}
-            />
-          </section>
+          <SectionHeader
+            title="Країни"
+            note={
+              loading
+                ? 'Оновлення даних…'
+                : `${filtered.length} з ${countries.length} країн · натисніть заголовок стовпця, щоб сортувати`
+            }
+          />
+          <DataTable
+            rows={tableRows}
+            sortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={requestSort}
+            favorites={favorites}
+            onToggleFavorite={toggleFavorite}
+          />
         </>
       ) : null}
     </div>

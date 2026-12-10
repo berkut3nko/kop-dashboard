@@ -1,0 +1,39 @@
+/* Молекула StatCard складається з атома Card, тому вигляд картки показника
+   (фон, рамка, радіус, тінь) приходить від Card, а тут лише власні рядки. */
+.ui-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: left;
+}
+
+.ui-stat-card-title {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.ui-stat-card-value {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.ui-stat-card-number {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.1;
+  color: var(--color-text-strong);
+}
+
+.ui-stat-card-unit {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.ui-stat-card-badge-slot {
+  display: flex;
+}

@@ -1,0 +1,9 @@
+.ui-data-table-link {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.ui-data-table-link:hover {
+  text-decoration: underline;
+}

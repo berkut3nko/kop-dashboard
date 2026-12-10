@@ -1,0 +1,20 @@
+.ui-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.ui-stat-row-label {
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+}
+
+.ui-stat-row-value {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-strong);
+}

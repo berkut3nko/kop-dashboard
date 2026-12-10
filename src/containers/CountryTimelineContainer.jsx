@@ -4,9 +4,8 @@ import { useFetch } from '../hooks/useFetch.js'
 import { toTimelinePoints } from '../utils/chart.js'
 import { CHART_TYPES, useDashboardStore } from '../store/dashboardStore.js'
 import { selectChartType } from '../store/selectors.js'
-import ChartTypeToggle from '../components/ChartTypeToggle/ChartTypeToggle.jsx'
+import { SectionHeader, StatusMessage, ToggleGroup } from '../ui/index.js'
 import CountriesChart from '../components/CountriesChart/CountriesChart.jsx'
-import StatusMessage from '../components/StatusMessage/StatusMessage.jsx'
 
 const TIMELINE_DAYS = 30
 
@@ -26,7 +25,8 @@ function toDailyPoints(points) {
 // Контейнер графіка динаміки на сторінці країни (connect-компонент): завантажує
 // історію країни, будує точки та передає їх у той самий CountriesChart, що й на
 // дашборді. Тип графіка читається через селектор із менеджера стану, тому вибір
-// типу зберігається між дашбордом і сторінкою країни.
+// типу зберігається між дашбордом і сторінкою країни. Уся оформления приходить
+// з дизайн-системи ui/, тож контейнер не дублює CSS кнопок чи заголовків.
 function CountryTimelineContainer({ iso3 }) {
   const chartType = useDashboardStore(selectChartType)
   const setChartType = useDashboardStore((state) => state.setChartType)
@@ -37,15 +37,22 @@ function CountryTimelineContainer({ iso3 }) {
   const points = useMemo(() => toTimelinePoints(timeline?.timeline), [timeline])
   const daily = useMemo(() => toDailyPoints(points), [points])
 
+  const chartOptions = CHART_TYPES.map((type) => ({ value: type.id, label: type.label }))
+
   return (
     <section className="chart-section dashboard-section" aria-label="Динаміка за днями">
-      <div className="dashboard-section-head">
-        <h2>Динаміка за останні {TIMELINE_DAYS} днів</h2>
-        <span className="dashboard-section-note">
-          {points.length > 0 ? 'Щоденний приріст випадків та смертей' : 'Історія країни'}
-        </span>
-        <ChartTypeToggle types={CHART_TYPES} active={chartType} onChange={setChartType} />
-      </div>
+      <SectionHeader
+        title={`Динаміка за останні ${TIMELINE_DAYS} днів`}
+        note={points.length > 0 ? 'Щоденний приріст випадків та смертей' : 'Історія країни'}
+        actions={
+          <ToggleGroup
+            options={chartOptions}
+            value={chartType}
+            onChange={setChartType}
+            label="Тип графіка"
+          />
+        }
+      />
 
       {error ? (
         <StatusMessage kind="error" title="Графік недоступний">{error}</StatusMessage>
